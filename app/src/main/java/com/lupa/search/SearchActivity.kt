@@ -13,6 +13,7 @@ import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.BaseAdapter
 import android.widget.EditText
@@ -35,8 +36,16 @@ class SearchActivity : Activity() {
         super.onCreate(savedInstanceState)
         searcher = Searcher(this)
 
+        // Efecto cristal: desenfoca lo que hay detrás (Android 12+)
+        if (Build.VERSION.SDK_INT >= 31) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+            val lp = window.attributes
+            lp.blurBehindRadius = 60
+            window.attributes = lp
+        }
+
         val root = FrameLayout(this).apply {
-            setBackgroundColor(0x66000000)
+            setBackgroundColor(0x33000000)
             setOnClickListener { finish() }
         }
 
@@ -45,8 +54,9 @@ class SearchActivity : Activity() {
             isClickable = true
             setPadding(px(12), px(12), px(12), px(12))
             background = GradientDrawable().apply {
-                setColor(Color.WHITE)
-                cornerRadius = px(24).toFloat()
+                setColor(0x66202030)
+                setStroke(px(1), 0x55FFFFFF)
+                cornerRadius = px(28).toFloat()
             }
             elevation = px(8).toFloat()
         }
@@ -55,12 +65,12 @@ class SearchActivity : Activity() {
             hint = "Buscar en el móvil…"
             isSingleLine = true
             imeOptions = EditorInfo.IME_ACTION_SEARCH
-            setTextColor(Color.BLACK)
-            setHintTextColor(Color.GRAY)
+            setTextColor(Color.WHITE)
+            setHintTextColor(0xAAFFFFFF.toInt())
             textSize = 17f
             setPadding(px(16), px(12), px(16), px(12))
             background = GradientDrawable().apply {
-                setColor(0xFFEEEEEE.toInt())
+                setColor(0x33FFFFFF)
                 cornerRadius = px(16).toFloat()
             }
         }
@@ -144,16 +154,19 @@ class SearchActivity : Activity() {
                 setPadding(px(8), px(8), px(8), px(8))
             }
             val icon = ImageView(this@SearchActivity).apply {
-                if (r.icon != null) setImageDrawable(r.icon) else setImageResource(android.R.drawable.ic_menu_search)
+                if (r.icon != null) setImageDrawable(r.icon) else {
+                    setImageResource(android.R.drawable.ic_menu_search)
+                    setColorFilter(Color.WHITE)
+                }
             }
             row.addView(icon, LinearLayout.LayoutParams(px(40), px(40)))
 
             val texts = LinearLayout(this@SearchActivity).apply { orientation = LinearLayout.VERTICAL }
             texts.addView(TextView(this@SearchActivity).apply {
-                text = r.title; textSize = 16f; setTextColor(Color.BLACK); maxLines = 1
+                text = r.title; textSize = 16f; setTextColor(Color.WHITE); maxLines = 1
             })
             texts.addView(TextView(this@SearchActivity).apply {
-                text = r.subtitle; textSize = 12f; setTextColor(Color.GRAY)
+                text = r.subtitle; textSize = 12f; setTextColor(0xAAFFFFFF.toInt())
             })
             row.addView(texts, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = px(12) })
             return row
